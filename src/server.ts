@@ -1,10 +1,10 @@
+import 'dotenv/config';
 import express, {Request,Response,NextFunction} from 'express';
 import cookieParser from 'cookie-parser';
-import dotenv from 'dotenv';
 import path from 'path';
 import { pool } from './db';
+import authRoutes from './routes/auth.routes';
 
-dotenv.config();
 const app= express();
 const PORT = process.env.PORT || 3000;
 
@@ -23,6 +23,7 @@ app.get('/api/health', async (_req: Request, res: Response, next: NextFunction) 
     next(error);
   }
 });
+app.use('/api/auth', authRoutes);
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ error: 'Erro interno do servidor' });

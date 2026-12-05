@@ -1,13 +1,31 @@
-import { Router, Request, Response} from 'express';
+import { Router, Request, Response, NextFunction} from 'express';
 import { pool } from '../db';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { requireAuth } from '../middlewares/auth';
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
   throw new Error('JWT_SECRET não configurado no .env');
 }
+
+router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, name, email, role FROM users WHERE id = $1',
+      [req.user!.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Usuário não encontrado' });
+    }
+
+    return res.status(200).json({ user: result.rows[0] });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.post('/register', async (req: Request, res: Response) => {
   try {
@@ -18,8 +36,8 @@ router.post('/register', async (req: Request, res: Response) => {
     }
     const normalizedEmail = String(email).trim().toLowerCase();
 
-    if (password.length < 8) {
-      return res.status(400).json({ error: 'A senha deve ter no mínimo 8 caracteres.' });
+    if (password.length < 8 || password.length > 72) {
+      return res.status(400).json({ error: 'A senha deve ter entre 8 e 72 caracteres.' });
     }
 
     const userExists = await pool.query(

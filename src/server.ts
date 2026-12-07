@@ -5,6 +5,7 @@ import path from 'path';
 import { pool } from './db';
 import authRoutes from './routes/auth.routes';
 import perfumesRoutes from './routes/perfumes.routes';
+import ordersRoutes from './routes/orders.routes';
 
 const app= express();
 const PORT = process.env.PORT || 3000;
@@ -26,6 +27,7 @@ app.get('/api/health', async (_req: Request, res: Response, next: NextFunction) 
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/perfumes', perfumesRoutes);
+app.use('/api/orders', ordersRoutes);
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ error: 'Erro interno do servidor' });

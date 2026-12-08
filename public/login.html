@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ov.perfumes | Acesso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col justify-between font-sans">
+  <header class="border-b border-amber-500/20 bg-black/80 px-6 py-4">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <a href="/index.html" class="text-2xl font-bold tracking-widest text-amber-400">OV.<span class="text-white font-light">PERFUMES</span></a>
+      <a href="/index.html" class="text-sm text-zinc-400 hover:text-amber-400 transition">← Voltar à vitrine</a>
+    </div>
+  </header>
+
+  <main class="max-w-md w-full mx-auto px-4 py-12">
+    <div class="bg-zinc-900 border border-amber-500/30 rounded-2xl p-8 shadow-2xl">
+      <div class="flex border-b border-zinc-800 mb-6">
+        <button id="tab-login" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-amber-400 text-amber-400">ENTRAR</button>
+        <button id="tab-register" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white">CRIAR CONTA</button>
+      </div>
+
+      <div id="alert-box" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+      <form id="form-login" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">E-mail</label>
+          <input type="email" id="login-email" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" placeholder="seu@email.com" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Senha</label>
+          <input type="password" id="login-password" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 rounded-lg transition uppercase tracking-wider text-sm">
+          Entrar na Loja
+        </button>
+      </form>
+
+      <form id="form-register" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Nome Completo</label>
+          <input type="text" id="reg-name" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" placeholder="Seu nome" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">E-mail</label>
+          <input type="email" id="reg-email" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" placeholder="seu@email.com" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Senha (mínimo 8 caracteres)</label>
+          <input type="password" id="reg-password" minlength="8" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 rounded-lg transition uppercase tracking-wider text-sm">
+          Cadastrar
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-zinc-600 py-6 border-t border-zinc-900">
+    Ov.perfumes • Alta Perfumaria Contratipo
+  </footer>
+
+  <script>
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const formLogin = document.getElementById('form-login');
+    const formRegister = document.getElementById('form-register');
+    const alertBox = document.getElementById('alert-box');
+
+    function showAlert(msg, isError = true) {
+      alertBox.textContent = msg;
+      alertBox.className = `mb-4 p-3 rounded-lg text-sm ${isError ? 'bg-red-950/80 border border-red-500/50 text-red-200' : 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-200'}`;
+      alertBox.classList.remove('hidden');
+    }
+
+    tabLogin.addEventListener('click', () => {
+      formLogin.classList.remove('hidden');
+      formRegister.classList.add('hidden');
+      tabLogin.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-amber-400 text-amber-400';
+      tabRegister.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white';
+      alertBox.classList.add('hidden');
+    });
+
+    tabRegister.addEventListener('click', () => {
+      formRegister.classList.remove('hidden');
+      formLogin.classList.add('hidden');
+      tabRegister.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-amber-400 text-amber-400';
+      tabLogin.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white';
+      alertBox.classList.add('hidden');
+    });
+
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.classList.add('hidden');
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) return showAlert(data.error || 'Erro ao fazer login.');
+
+      const redirect = new URLSearchParams(window.location.search).get('redirect');
+      if (redirect) {
+        window.location.href = redirect;
+      } else {
+        window.location.href = data.user.role === 'ADMIN' ? '/admin.html' : '/index.html';
+      }
+    });
+
+    formRegister.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.classList.add('hidden');
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) return showAlert(data.error || 'Erro ao cadastrar.');
+
+      showAlert('Conta criada com sucesso! Faça login para continuar.', false);
+      tabLogin.click();
+      document.getElementById('login-email').value = email;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ov.perfumes | Finalizar Compra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col font-sans">
+  <header class="border-b border-amber-500/20 bg-black/90 px-6 py-4">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <a href="/index.html" class="text-2xl font-bold tracking-widest text-amber-400">OV.<span class="text-white font-light">PERFUMES</span></a>
+      <a href="/index.html" class="text-sm text-zinc-400 hover:text-amber-400 transition">← Continuar comprando</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-6 py-10 flex-1">
+
+    <div id="checkout-section" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <form id="checkout-form" class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-6">
+        <h1 class="text-2xl font-bold text-white border-b border-zinc-800 pb-4">Finalizar Pedido</h1>
+
+        <div id="checkout-alert" class="hidden p-4 rounded-xl text-sm bg-red-950/80 border border-red-500/50 text-red-200"></div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-amber-400 mb-3 font-semibold">1. Forma de Recebimento</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="cursor-pointer border border-zinc-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/10 rounded-xl p-4 flex items-center gap-3">
+              <input type="radio" name="delivery_method" value="RETIRADA" checked class="accent-amber-400" />
+              <div>
+                <div class="font-bold text-sm">Retirada</div>
+                <div class="text-xs text-zinc-400">Retirar pessoalmente</div>
+              </div>
+            </label>
+            <label class="cursor-pointer border border-zinc-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/10 rounded-xl p-4 flex items-center gap-3">
+              <input type="radio" name="delivery_method" value="ENTREGA_LOCAL" class="accent-amber-400" />
+              <div>
+                <div class="font-bold text-sm">Entrega Local</div>
+                <div class="text-xs text-zinc-400">Motoboy na cidade</div>
+              </div>
+            </label>
+            <label class="cursor-pointer border border-zinc-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/10 rounded-xl p-4 flex items-center gap-3">
+              <input type="radio" name="delivery_method" value="CORREIOS" class="accent-amber-400" />
+              <div>
+                <div class="font-bold text-sm">Correios</div>
+                <div class="text-xs text-zinc-400">Envio para todo Brasil</div>
+              </div>
+            </label>
+          </div>
+
+          <div id="address-box" class="hidden mt-5 bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">CEP *</label>
+                <input type="text" id="addr-cep" maxlength="9" placeholder="00000-000"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Cidade *</label>
+                <input type="text" id="addr-city" placeholder="Ex: Videira"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Estado (UF) *</label>
+                <select id="addr-state" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+                  <option value="">Selecione</option>
+                  <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+                  <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+                  <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+                  <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                  <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+                  <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+                  <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+                  <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                  <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="sm:col-span-3">
+                <label class="block text-xs text-zinc-400 mb-1">Rua / Logradouro *</label>
+                <input type="text" id="addr-street" placeholder="Nome da rua ou avenida"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Número *</label>
+                <input type="text" id="addr-number" placeholder="123"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Bairro *</label>
+                <input type="text" id="addr-neighborhood" placeholder="Nome do bairro"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Complemento (opcional)</label>
+                <input type="text" id="addr-complement" placeholder="Apto, bloco, referência..."
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-amber-400 mb-3 font-semibold">2. Forma de Pagamento</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer border border-zinc-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/10 rounded-xl p-4 flex items-center gap-3">
+              <input type="radio" name="payment_method" value="PIX" checked class="accent-amber-400" />
+              <div>
+                <div class="font-bold text-sm">Pix</div>
+                <div class="text-xs text-zinc-400">Chave copia e cola</div>
+              </div>
+            </label>
+            <label class="cursor-pointer border border-zinc-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/10 rounded-xl p-4 flex items-center gap-3">
+              <input type="radio" name="payment_method" value="NA_ENTREGA" class="accent-amber-400" />
+              <div>
+                <div class="font-bold text-sm">Na Entrega</div>
+                <div class="text-xs text-zinc-400">Dinheiro ou maquininha</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-order-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-4 rounded-xl transition uppercase tracking-wider text-sm">
+          Confirmar Pedido
+        </button>
+      </form>
+
+      <aside class="bg-zinc-900 border border-amber-500/30 rounded-2xl p-6 h-fit">
+        <h2 class="text-lg font-bold text-amber-400 mb-4 pb-3 border-b border-zinc-800">Resumo da Sacola</h2>
+        <div id="summary-items" class="space-y-3 text-sm mb-4"></div>
+        <div class="border-t border-zinc-800 pt-4 flex justify-between items-center">
+          <span class="text-zinc-400">Total a Pagar</span>
+          <span id="summary-total" class="text-2xl font-bold text-amber-400">R$ 0,00</span>
+        </div>
+      </aside>
+    </div>
+
+    <div id="success-section" class="hidden max-w-xl mx-auto bg-zinc-900 border border-amber-500/40 rounded-2xl p-8 text-center space-y-6 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+      <div>
+        <h2 class="text-2xl font-bold text-white">Pedido #<span id="created-order-id"></span> Confirmado!</h2>
+        <p class="text-sm text-zinc-400 mt-1">Estoque reservado com sucesso para sua fragrância.</p>
+      </div>
+
+      <div id="pix-box" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-left space-y-2">
+        <p class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Chave Pix (Copia e Cola)</p>
+        <div class="flex gap-2">
+          <input type="text" id="pix-key-input" readonly value="ov.perfumes@pix.com.br"
+            class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-zinc-200" />
+          <button type="button" id="copy-pix-btn" class="bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-semibold px-3 py-2 rounded-lg">
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a id="whatsapp-link" href="#" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition text-sm">
+          Enviar Resumo no WhatsApp
+        </a>
+        <a href="/index.html" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold py-3.5 rounded-xl transition text-sm">
+          Voltar à Vitrine
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const formatBRL = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const cart = JSON.parse(localStorage.getItem('ov_cart') || '[]');
+    let currentUser = null;
+
+    async function init() {
+      if (cart.length === 0) {
+        window.location.href = '/index.html';
+        return;
+      }
+
+      const res = await fetch('/api/auth/me');
+      if (!res.ok) {
+        window.location.href = '/login.html?redirect=/checkout.html';
+        return;
+      }
+      const data = await res.json();
+      currentUser = data.user;
+
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const container = document.getElementById('summary-items');
+      let total = 0;
+      container.innerHTML = cart.map(item => {
+        const sub = item.price_cents * item.quantity;
+        total += sub;
+        return `
+          <div class="flex justify-between text-zinc-300">
+            <span>${item.quantity}x ${item.name} (${item.volume_ml}ml)</span>
+            <span class="font-semibold">${formatBRL(sub)}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('summary-total').textContent = formatBRL(total);
+    }
+
+    document.querySelectorAll('input[name="delivery_method"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const box = document.getElementById('address-box');
+        const isDelivery = e.target.value === 'ENTREGA_LOCAL' || e.target.value === 'CORREIOS';
+        box.classList.toggle('hidden', !isDelivery);
+
+        ['addr-cep', 'addr-city', 'addr-state', 'addr-street', 'addr-number', 'addr-neighborhood'].forEach(id => {
+          document.getElementById(id).required = isDelivery;
+        });
+      });
+    });
+
+    // Máscara e consulta automática de CEP via ViaCEP
+    document.getElementById('addr-cep').addEventListener('input', async (e) => {
+      let digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+      e.target.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+
+      if (digits.length === 8) {
+        try {
+          const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+          const data = await res.json();
+          if (!data.erro) {
+            document.getElementById('addr-street').value = data.logradouro || '';
+            document.getElementById('addr-neighborhood').value = data.bairro || '';
+            document.getElementById('addr-city').value = data.localidade || '';
+            document.getElementById('addr-state').value = data.uf || '';
+            document.getElementById('addr-number').focus();
+          }
+        } catch (_) {}
+      }
+    });
+
+    document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('checkout-alert');
+      alertBox.classList.add('hidden');
+
+      const delivery_method = document.querySelector('input[name="delivery_method"]:checked').value;
+      const payment_method = document.querySelector('input[name="payment_method"]:checked').value;
+
+      let delivery_address = null;
+      if (delivery_method === 'ENTREGA_LOCAL' || delivery_method === 'CORREIOS') {
+        const cep = document.getElementById('addr-cep').value.trim();
+        const street = document.getElementById('addr-street').value.trim();
+        const number = document.getElementById('addr-number').value.trim();
+        const neighborhood = document.getElementById('addr-neighborhood').value.trim();
+        const complement = document.getElementById('addr-complement').value.trim();
+        const city = document.getElementById('addr-city').value.trim();
+        const state = document.getElementById('addr-state').value.trim();
+
+        const compText = complement ? ` (${complement})` : '';
+        delivery_address = `${street}, ${number}${compText} - ${neighborhood}, ${city}/${state} - CEP: ${cep}`;
+      }
+
+      const payload = {
+        items: cart.map(i => ({ perfume_id: i.perfume_id, quantity: i.quantity })),
+        delivery_method,
+        payment_method,
+        delivery_address
+      };
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        alertBox.textContent = data.error || 'Não foi possível concluir o pedido.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.removeItem('ov_cart');
+
+      document.getElementById('checkout-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+      document.getElementById('created-order-id').textContent = data.order.id;
+
+      if (payment_method !== 'PIX') {
+        document.getElementById('pix-box').classList.add('hidden');
+      }
+
+      const itemsText = data.items.map(i => `• ${i.quantity}x ${i.perfume_name} (${formatBRL(i.unit_price_cents * i.quantity)})`).join('\n');
+      const msg = encodeURIComponent(
+        `Olá Ov.perfumes! Acabei de fazer o *Pedido #${data.order.id}*:\n\n${itemsText}\n\n` +
+        `*Total:* ${formatBRL(data.order.total_cents)}\n` +
+        `*Pagamento:* ${payment_method}\n` +
+        `*Entrega:* ${delivery_method}${delivery_address ? ` - ${delivery_address}` : ''}`
+      );
+      document.getElementById('whatsapp-link').href = `https://wa.me/5516981832089?text=${msg}`;
+    });
+
+    document.getElementById('copy-pix-btn').addEventListener('click', () => {
+      const input = document.getElementById('pix-key-input');
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      document.getElementById('copy-pix-btn').textContent = 'Copiado!';
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -3,15 +3,17 @@ import { pool } from '../db';
 import { requireAuth, requireAdmin } from '../middlewares/auth';
 
 const router = Router();
-
+// Listas de valores permitidos (Whitelist) para validação no servidor
 const ALLOWED_GENDERS = ['MASCULINO', 'FEMININO', 'COMPARTILHAVEL'];
 const ALLOWED_VOLUMES = [50, 100];
 
+
+// READ (Listar) -> GET /api/perfumes (Acesso Público)
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const conditions: string[] = [];
     const values: unknown[] = [];
-
+// Monta a cláusula WHERE dinamicamente usando placeholders ($1, $2...)
     if (req.query.gender) {
       values.push(String(req.query.gender).trim().toUpperCase());
       conditions.push(`gender = $${values.length}`);
@@ -19,6 +21,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
 
     if (req.query.search) {
       values.push(`%${String(req.query.search).trim()}%`);
+      // ILIKE faz busca case-insensitive tanto no nome do contratipo quanto na inspiração olfativa
       conditions.push(`(name ILIKE $${values.length} OR inspired_by ILIKE $${values.length})`);
     }
 
@@ -40,6 +43,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
+// READ (Detalhar) -> GET /api/perfumes/:id (Acesso Público)
 router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = Number(req.params.id);
@@ -60,6 +64,7 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
+// CREATE -> POST /api/perfumes (Protegido: exige login + perfil ADMIN)
 router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { name, inspired_by, gender, accords, volume_ml, price_cents, stock, image_url } = req.body;
@@ -90,6 +95,7 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, 
 
     const accordsArray = Array.isArray(accords) ? accords.map((a) => String(a).trim()) : [];
 
+    // Insere no PostgreSQL e devolve o registro
     const result = await pool.query(
       `INSERT INTO perfumes (name, inspired_by, gender, accords, volume_ml, price_cents, stock, image_url)
        VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7, $8)
@@ -112,6 +118,7 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, 
   }
 });
 
+// UPDATE (Parcial) -> PATCH /api/perfumes/:id (Protegido: exige login + perfil ADMIN)
 router.patch('/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = Number(req.params.id);
@@ -121,6 +128,7 @@ router.patch('/:id', requireAuth, requireAdmin, async (req: Request, res: Respon
 
     const { name, inspired_by, gender, accords, volume_ml, price_cents, stock, image_url } = req.body;
 
+    // Valida apenas os campos que foram efetivamente enviados na requisição
     let normalizedGender: string | null = null;
     if (gender !== undefined) {
       normalizedGender = String(gender).trim().toUpperCase();
@@ -161,6 +169,7 @@ router.patch('/:id', requireAuth, requireAdmin, async (req: Request, res: Respon
       accordsJson = JSON.stringify(accords.map((a) => String(a).trim()));
     }
 
+    // COALESCE($1, name): se o campo veio null (não enviado), mantém o valor atual da coluna no banco
     const result = await pool.query(
       `UPDATE perfumes
        SET name = COALESCE($1, name),
@@ -196,6 +205,7 @@ router.patch('/:id', requireAuth, requireAdmin, async (req: Request, res: Respon
   }
 });
 
+// DELETE -> DELETE /api/perfumes/:id
 router.delete('/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = Number(req.params.id);
@@ -211,6 +221,7 @@ router.delete('/:id', requireAuth, requireAdmin, async (req: Request, res: Respo
 
     return res.status(204).send();
   } catch (error: any) {
+    // Código 23503 no PostgreSQL = Foreign Key Violation
     if (error.code === '23503') {
       return res.status(409).json({ error: 'Não é possível excluir um perfume que já possui pedidos registrados.' });
     }

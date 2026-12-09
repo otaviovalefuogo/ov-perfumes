@@ -14,8 +14,8 @@ declare global {
   }
 }
 
+// Middleware 1: Autenticação (Verifica SE o usuário está logado)
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
-
   const token = req.cookies?.token;
 
   if (!token) {
@@ -23,6 +23,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   }
 
   try {
+    // Valida a assinatura criptográfica e a expiração do token usando a chave secreta
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as AuthPayload;
 
     req.user = decoded;
@@ -32,6 +33,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
     return res.status(401).json({ error: 'Token inválido ou expirado' });
   }
 }
+// Middleware 2: Autorização
 export function requireAdmin (req: Request, res: Response, next: NextFunction){
     if (!req.user || req.user.role !== 'ADMIN') {
         return res.status(403).json({ error: 'Acesso restrito a administradores' });

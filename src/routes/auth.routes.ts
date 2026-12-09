@@ -9,7 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
   throw new Error('JWT_SECRET não configurado no .env');
 }
-
+// Retorna os dados do usuário atualmente autenticado
 router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await pool.query(
@@ -44,11 +44,11 @@ router.post('/register', async (req: Request, res: Response) => {
       'SELECT id FROM users WHERE email = $1',
       [normalizedEmail]
     );
-
+    // HTTP 409 Conflict
     if (userExists.rows.length > 0) {
       return res.status(409).json({ error: 'E-mail já cadastrado.' });
     }
-
+// Gera hash irreversível com salt automático (custo 10)
     const passwordHash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(
@@ -84,24 +84,28 @@ router.post('/login', async (req: Request, res: Response) => {
         if(!user){
             return res.status(401).json({error: 'E-mail ou senha inválidos.'});
         }
-
+// Compara a senha digitada com o hash salvo no PostgreSQL 
         const isPasswordValid = await bcrypt.compare(password, user.password_hash);
 
         if (!isPasswordValid) {
           return res.status(401).json({ error: 'E-mail ou senha inválidos.' });
         }
-
+// Assina o token JWT com identidade e papel (role), expirando em 24 horas
         const token = jwt.sign(
             { id: user.id, email: user.email, role: user.role},
             JWT_SECRET,
             { expiresIn: '1d' }
         );
 
+        // Define o cookie de sessão seguro no navegador:
+        // - httpOnly: bloqueia leitura via JavaScript (proteção contra XSS)
+        // - sameSite: 'lax' protege contra CSRF, bloqueando o envio de reqs sites externos maliciosos
+        // - secure: exige HTTPS quando em produção (NODE_ENV === 'production')
         res.cookie('token', token, {
             httpOnly: true,
             sameSite: 'lax',
             secure: process.env.NODE_ENV === 'production',
-            maxAge: 24 * 60 * 60 * 1000,
+            maxAge: 24 * 60 * 60 * 1000, // 1 dia em milissegundos
         });
 
         return res.status(200).json({

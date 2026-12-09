@@ -4,6 +4,7 @@ import { requireAuth, requireAdmin } from '../middlewares/auth';
 
 const router = Router();
 
+// Whitelists de regras de negócio para checkout e ciclo de vida do pedido
 const ALLOWED_PAYMENTS = ['PIX', 'NA_ENTREGA'];
 const ALLOWED_DELIVERIES = ['RETIRADA', 'ENTREGA_LOCAL', 'CORREIOS'];
 const ALLOWED_STATUSES = ['PENDING', 'PAID', 'DELIVERED', 'CANCELED'];
@@ -12,7 +13,7 @@ interface OrderItemInput {
   perfume_id: number;
   quantity: number;
 }
-
+// CREATE (Checkout Transacional) -> POST /api/orders (Exige usuário logado)
 router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   const { items, payment_method, delivery_method, delivery_address } = req.body;
 
@@ -43,6 +44,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
     return res.status(400).json({ error: 'Informe o endereço completo para entregas.' });
   }
 
+  // Reserva uma conexão exclusiva do Pool para executar uma Transação SQL ACID  
   const client = await pool.connect();
 
   try {
@@ -57,6 +59,8 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
     }> = [];
 
     for (const item of items as OrderItemInput[]) {
+      //FOR UPDATE trava a linha do perfume até o COMMIT, impedindo venda duplicada simultânea
+      // busca o preço real direto do banco para o cliente nunca conseguir manipular o valor no navegador
       const perfumeResult = await client.query(
         'SELECT id, name, price_cents, stock FROM perfumes WHERE id = $1 FOR UPDATE',
         [Number(item.perfume_id)]
@@ -75,7 +79,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
           error: `Estoque insuficiente para ${perfume.name}. Disponível: ${perfume.stock}.`,
         });
       }
-
+      // Desconta a quantidade comprada do estoque
       await client.query(
         'UPDATE perfumes SET stock = stock - $1 WHERE id = $2',
         [Number(item.quantity), perfume.id]
@@ -90,6 +94,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
       });
     }
 
+    // Cria o cabeçalho do pedido vinculado ao ID do JWT
     const orderResult = await client.query(
       `INSERT INTO orders (user_id, payment_method, delivery_method, delivery_address, total_cents)
        VALUES ($1, $2, $3, $4, $5)
@@ -104,7 +109,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
     );
 
     const createdOrder = orderResult.rows[0];
-
+    // Salva cada item comprado na tabela associativa order_items congelando o preço unitário 
     for (const pItem of processedItems) {
       await client.query(
         `INSERT INTO order_items (order_id, perfume_id, quantity, unit_price_cents)
@@ -113,6 +118,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
       );
     }
 
+    // Confirma todas as alterações no banco de forma atômica 
     await client.query('COMMIT');
 
     return res.status(201).json({
@@ -127,6 +133,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
   }
 });
 
+// READ -> GET /api/orders (Cliente vê apenas os seus; Admin vê todos os pedidos)
 router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const isAdmin = req.user!.role === 'ADMIN';
@@ -138,6 +145,7 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
       whereClause = 'WHERE o.user_id = $1';
     }
 
+    // JOIN entre orders, users, order_items e perfumes + json_agg para já retornar cada pedido com seu array de itens
     const result = await pool.query(
       `SELECT o.*, u.name AS customer_name, u.email AS customer_email,
               COALESCE(
@@ -166,6 +174,7 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
   }
 });
 
+// UPDATE (Status + Estorno de Estoque) -> PATCH /api/orders/:id/status (Apenas ADMIN)
 router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -182,6 +191,7 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res:
   try {
     await client.query('BEGIN');
 
+    // Trava o pedido para evitar dois cliques simultâneos de cancelamento estornando estoque em dobro
     const currentOrder = await client.query(
       'SELECT id, status FROM orders WHERE id = $1 FOR UPDATE',
       [id]
@@ -194,6 +204,7 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res:
 
     const previousStatus = currentOrder.rows[0].status;
 
+    // Regra de negócio: se o pedido não estava cancelado e agora foi cancelado, devolve os itens ao estoque
     if (previousStatus !== 'CANCELED' && normalizedStatus === 'CANCELED') {
       const orderItems = await client.query(
         'SELECT perfume_id, quantity FROM order_items WHERE order_id = $1',

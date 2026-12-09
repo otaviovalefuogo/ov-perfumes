@@ -10,11 +10,11 @@ import ordersRoutes from './routes/orders.routes';
 const app= express();
 const PORT = process.env.PORT || 3000;
 
+app.use(express.json({ limit: '5mb' }));// transforma o texto JSON recebido em um objeto JavaScript 
+app.use(cookieParser());//token JWT para req.cookies,validar a sessão sem expor o token no JavaScript do frontend.
+app.use(express.static(path.join(__dirname,'../public')));// Express serve as páginas estaticas do frontend
 
-app.use(express.json({ limit: '5mb' }));
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname,'../public')));
-
+// health check,valida se a aplicação Node e o banco PostgreSQL estão respondendo
 app.get('/api/health', async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await pool.query('SELECT NOW()');
@@ -26,9 +26,9 @@ app.get('/api/health', async (_req: Request, res: Response, next: NextFunction) 
     next(error);
   }
 });
-app.use('/api/auth', authRoutes);
-app.use('/api/perfumes', perfumesRoutes);
-app.use('/api/orders', ordersRoutes);
+app.use('/api/auth', authRoutes);// Cadastro, login, logout e sessão atual
+app.use('/api/perfumes', perfumesRoutes);// CRUD do catálogo de perfumes
+app.use('/api/orders', ordersRoutes);// Criação e gestão de pedidos com controle de estoque
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ error: 'Erro interno do servidor' });

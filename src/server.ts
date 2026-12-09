@@ -10,7 +10,8 @@ import ordersRoutes from './routes/orders.routes';
 const app= express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+
+app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname,'../public')));
 
@@ -32,6 +33,10 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ error: 'Erro interno do servidor' });
 });
-app.listen(PORT, () => {
-  console.log(`Servidor Ov.perfumes rodando em http://localhost:${PORT}`);
-});
+export { app };
+
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`Servidor Ov.perfumes rodando em http://localhost:${PORT}`);
+  });
+}

@@ -4,9 +4,9 @@ import { requireAuth, requireAdmin } from '../middlewares/auth';
 
 const router = Router();
 
-const ALLOWED_PAYMENTS = ['PIX', 'DINHEIRO'];
-const ALLOWED_DELIVERIES = ['RETIRADA', 'ENTREGA'];
-const ALLOWED_STATUSES = ['PENDENTE', 'PAGO', 'ENTREGUE', 'CANCELADO'];
+const ALLOWED_PAYMENTS = ['PIX', 'NA_ENTREGA'];
+const ALLOWED_DELIVERIES = ['RETIRADA', 'ENTREGA_LOCAL', 'CORREIOS'];
+const ALLOWED_STATUSES = ['PENDING', 'PAID', 'DELIVERED', 'CANCELED'];
 
 interface OrderItemInput {
   perfume_id: number;
@@ -30,16 +30,17 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
 
   const normalizedPayment = String(payment_method || '').trim().toUpperCase();
   if (!ALLOWED_PAYMENTS.includes(normalizedPayment)) {
-    return res.status(400).json({ error: 'Forma de pagamento inválida. Use PIX ou DINHEIRO.' });
+    return res.status(400).json({ error: 'Forma de pagamento inválida. Use PIX ou NA_ENTREGA.' });
   }
 
   const normalizedDelivery = String(delivery_method || '').trim().toUpperCase();
   if (!ALLOWED_DELIVERIES.includes(normalizedDelivery)) {
-    return res.status(400).json({ error: 'Método de entrega inválido. Use RETIRADA ou ENTREGA.' });
+    return res.status(400).json({ error: 'Método de entrega inválido. Use RETIRADA, ENTREGA_LOCAL ou CORREIOS.' });
   }
 
-  if (normalizedDelivery === 'ENTREGA' && (!delivery_address || !String(delivery_address).trim())) {
-    return res.status(400).json({ error: 'Informe o endereço para pedidos com entrega.' });
+  const requiresAddress = normalizedDelivery === 'ENTREGA_LOCAL' || normalizedDelivery === 'CORREIOS';
+  if (requiresAddress && (!delivery_address || !String(delivery_address).trim())) {
+    return res.status(400).json({ error: 'Informe o endereço completo para entregas.' });
   }
 
   const client = await pool.connect();
@@ -88,6 +89,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
         unit_price_cents: perfume.price_cents,
       });
     }
+
     const orderResult = await client.query(
       `INSERT INTO orders (user_id, payment_method, delivery_method, delivery_address, total_cents)
        VALUES ($1, $2, $3, $4, $5)
@@ -96,7 +98,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
         req.user!.id,
         normalizedPayment,
         normalizedDelivery,
-        normalizedDelivery === 'ENTREGA' ? String(delivery_address).trim() : null,
+        requiresAddress ? String(delivery_address).trim() : null,
         totalCents,
       ]
     );
@@ -124,6 +126,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
     client.release();
   }
 });
+
 router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const isAdmin = req.user!.role === 'ADMIN';
@@ -162,6 +165,7 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
     next(error);
   }
 });
+
 router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -170,7 +174,7 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res:
 
   const normalizedStatus = String(req.body.status || '').trim().toUpperCase();
   if (!ALLOWED_STATUSES.includes(normalizedStatus)) {
-    return res.status(400).json({ error: 'Status inválido. Use PENDENTE, PAGO, ENTREGUE ou CANCELADO.' });
+    return res.status(400).json({ error: 'Status inválido. Use PENDING, PAID, DELIVERED ou CANCELED.' });
   }
 
   const client = await pool.connect();
@@ -190,7 +194,7 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res:
 
     const previousStatus = currentOrder.rows[0].status;
 
-    if (previousStatus !== 'CANCELADO' && normalizedStatus === 'CANCELADO') {
+    if (previousStatus !== 'CANCELED' && normalizedStatus === 'CANCELED') {
       const orderItems = await client.query(
         'SELECT perfume_id, quantity FROM order_items WHERE order_id = $1',
         [id]
